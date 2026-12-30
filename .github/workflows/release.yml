@@ -1,0 +1,54 @@
+name: Automated Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          pytest
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            src/dataminer/core.py
+            src/dataminer/gui.py
+            requirements.txt
+          body: |
+            # DataMiner Pro v1.0.0
+            
+            Advanced web scraping and SQLite analytics desktop application.
+            
+            ## What's included
+            - Web scraping & snippet parsing engine
+            - SQLite local database logging
+            - CSV export capability
+            - Custom icon & dark-mode GUI
+            - pytest test suite
+        env:
+          GITHUB_TOKEN: ${{ secrets.REPO_PAT }}
